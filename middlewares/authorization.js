@@ -1,20 +1,26 @@
+import { JsonWebToken } from 'jsonwebtoken';
 import moment from 'moment';
 import HttpErrors from "http-errors";
-
 import Users from '../models/users.js'
 
+const {
+  Token_Secret,
+} = process.env
 export default async (req, res, next) => {
   try {
-    console.log('AUTH HIT');
-    const token = req.headers?.authorization || null;
-
+    const token = String(req.headers?.authorization)
+      .replace('Bearer')
+      .trim() || null
     if (!token) {
-      next(new HttpErrors(401));
-      return;
+      next(new HttpErrors(401))
     }
 
-    const decryptData = Users.decrypt(token);
+    let decryptData = Users.decrypt(token)
+    try {
+      decryptData = jwt.verify(token, Token_Secret)
+    } catch (err) {
 
+    }
     if (!decryptData || !decryptData?.userId || !decryptData?.expiresIn) {
       next(new HttpErrors(401));
       return;
@@ -27,8 +33,16 @@ export default async (req, res, next) => {
 
     req.userId = decryptData?.userId;
 
-    const user = await Users.findById(req.userId)
+    let user = await Users.findById(req.userId)
+    try {
+      user = jwt.sign(
+        { user: user },
+        SECRET,
+        { expiresIn: '1h' }
+      )
+    } catch (err) {
 
+    }
     if (!user) {
       next(new HttpErrors(401));
       return;

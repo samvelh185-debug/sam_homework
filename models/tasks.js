@@ -28,7 +28,7 @@ function mapRow(row) {
   };
 }
 
-export async function create({userId, title, description, task_date, details}) {
+export async function create({ userId, title, description, task_date, details }) {
   try {
     const [result = null] = await DbMysql.query(
       `insert into tasks (user_id, title, description, task_date)
@@ -65,17 +65,16 @@ export async function findById(id, userId) {
   try {
     const [rows] = await DbMysql.query(
       `
-        SELECT
-          t.*,
-          tD.priority AS t_priority,
-          tD.location AS t_location,
-          tD.notes AS t_notes
-        FROM tasks t
-        LEFT JOIN task_details tD
-          ON t.id = tD.task_id
-        WHERE t.id = ?
-          AND t.user_id = ?
-        LIMIT 1
+          SELECT t.*,
+                 tD.priority AS t_priority,
+                 tD.location AS t_location,
+                 tD.notes    AS t_notes
+          FROM tasks t
+                   LEFT JOIN task_details tD
+                             ON t.id = tD.task_id
+          WHERE t.id = ?
+            AND t.user_id = ?
+          LIMIT 1
       `,
       [id, userId]
     );
@@ -104,8 +103,8 @@ export async function getList(user_id, page, limit) {
                    LEFT JOIN task_details tD
                              ON t.id = tD.task_id
           WHERE t.user_id = ?
-          ORDER BY t.task_date ASC LIMIT ?
-          OFFSET ?
+          ORDER BY t.task_date ASC
+          LIMIT ? OFFSET ?
       `,
       [user_id, limit, offset]
     );
@@ -145,8 +144,8 @@ export async function getListWithDetails(user_id, page, limit) {
                    INNER JOIN task_details tD
                               ON t.id = tD.task_id
           WHERE t.user_id = ?
-          ORDER BY t.task_date ASC LIMIT ?
-          OFFSET ?
+          ORDER BY t.task_date ASC
+          LIMIT ? OFFSET ?
       `,
       [user_id, limit, offset]
     );
@@ -155,8 +154,8 @@ export async function getListWithDetails(user_id, page, limit) {
       `
           SELECT COUNT(*) AS count
           FROM tasks t
-              INNER JOIN task_details tD
-          ON t.id = tD.task_id
+                   INNER JOIN task_details tD
+                              ON t.id = tD.task_id
           WHERE t.user_id = ?
       `,
       [user_id]
@@ -239,7 +238,8 @@ export async function update(id, user_id, data) {
         `
             SELECT id
             FROM task_details
-            WHERE task_id = ? LIMIT 1
+            WHERE task_id = ?
+            LIMIT 1
         `,
         [id]
       );
@@ -292,7 +292,8 @@ export async function deleteTask(id, userId) {
   try {
     await DbMysql.query(
       `
-          DELETE FROM task_details
+          DELETE
+          FROM task_details
           WHERE task_id = ?
       `,
       [id]
@@ -303,7 +304,8 @@ export async function deleteTask(id, userId) {
 
     const [result] = await DbMysql.query(
       `
-          DELETE FROM tasks
+          DELETE
+          FROM tasks
           WHERE id = ?
             AND user_id = ?
       `,

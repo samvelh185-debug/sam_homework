@@ -5,7 +5,7 @@ import Tasks from '../models/tasks.js';
 export default {
   async create(req, res, next) {
     try {
-      const {title, description, task_date, details} = req.body;
+      const { title, description, task_date, details } = req.body;
 
       const taskCount = await Tasks.countByDate(req.userId, task_date);
 
@@ -25,7 +25,7 @@ export default {
         details,
       });
 
-      return res.json({
+      res.json({
         message: 'Task created successfully',
         task,
       });
@@ -70,7 +70,7 @@ export default {
         });
       }
 
-      return res.json({task});
+      return res.json({ task });
     } catch (e) {
       next(e);
     }
@@ -90,7 +90,7 @@ export default {
 
       const task = await Tasks.update(req.params.id, req.userId, req.body);
 
-      return res.json({task});
+      return res.json({ task });
     } catch (e) {
       next(e);
     }
